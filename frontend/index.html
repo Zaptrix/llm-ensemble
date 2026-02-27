@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ensemble: Multi-Perspective LLM Judge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Ensemble</h1>
+      <p>Multi-Perspective LLM Judge<br><span
+          style="font-size: 0.9em; opacity: 0.8; margin-top: 5px; display: inline-block;">Built by Don Cuddihee with
+          Python</span></p>
+    </header>
+
+    <!-- Configuration Panel -->
+    <section id="config-panel" class="glass-panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="margin-bottom: 0;">Test Configuration</h2>
+        <button onclick="openApiModal()"
+          style="width: auto; padding: 0.5rem 1rem; font-size: 0.9rem; background: rgba(59, 130, 246, 0.2); border: 1px solid var(--accent-blue);">⚙️
+          API Settings</button>
+      </div>
+
+      <div class="config-grid">
+        <!-- Orchestrator Config -->
+        <div class="glass-panel" style="padding: 1.5rem;">
+          <h3>Orchestrator</h3>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">The model that generates the test
+            suite and synthesizes the consensus.</p>
+          <div class="form-group">
+            <label>Provider</label>
+            <select id="orch-provider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic" selected>Anthropic</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="ollama">Local (Ollama/vLLM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <select id="orch-model"></select>
+          </div>
+        </div>
+
+        <!-- Model A Config -->
+        <div class="glass-panel" style="padding: 1.5rem;">
+          <h3>Model A</h3>
+          <div class="form-group">
+            <label>Provider</label>
+            <select id="c1-provider">
+              <option value="openai" selected>OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="ollama">Local (Ollama/vLLM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <select id="c1-model"></select>
+          </div>
+        </div>
+
+        <!-- Model B Config -->
+        <div class="glass-panel" style="padding: 1.5rem;">
+          <h3>Model B</h3>
+          <div class="form-group">
+            <label>Provider</label>
+            <select id="c2-provider">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="gemini" selected>Google Gemini</option>
+              <option value="ollama">Local (Ollama/vLLM)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Model Name</label>
+            <select id="c2-model"></select>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Objective Panel -->
+    <section id="objective-panel" class="glass-panel">
+      <h2>Objective Setting</h2>
+      <div class="form-group">
+        <label>What do you want to test? (Optional)</label>
+        <textarea id="objective-text"
+          placeholder="e.g., Debug this React code using a custom style guide..."></textarea>
+      </div>
+      <button id="run-btn" onclick="startEnsemble()">Run Ensemble</button>
+    </section>
+
+    <!-- Execution/Loading View -->
+    <section id="loading-view" class="glass-panel hidden">
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <h2 id="loading-status">Generating 3-Prompt Suite...</h2>
+        <p>This may take up to 60 seconds as the models execute concurrently.</p>
+      </div>
+    </section>
+
+    <!-- Results View -->
+    <section id="results-view" class="hidden">
+      <h2>Ensemble Results</h2>
+      <div id="results-container" class="results-grid">
+        <!-- Suite results will be injected here dynamically -->
+      </div>
+    </section>
+
+    <!-- API Settings Modal -->
+    <div id="api-modal" class="modal hidden">
+      <div class="modal-content glass-panel">
+        <h2>Global API Settings</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Keys are securely saved to your backend `.env` file.
+        </p>
+
+        <div class="config-grid">
+          <div class="form-group">
+            <label>OpenAI API Key</label>
+            <input type="password" id="global-openai-key" placeholder="sk-...">
+            <label style="margin-top: 0.5rem;">Base URL</label>
+            <input type="text" id="global-openai-url" placeholder="https://api.openai.com/v1">
+          </div>
+          <div class="form-group">
+            <label>Anthropic API Key</label>
+            <input type="password" id="global-anthropic-key" placeholder="sk-ant-...">
+            <label style="margin-top: 0.5rem;">Base URL</label>
+            <input type="text" id="global-anthropic-url" placeholder="https://api.anthropic.com/v1">
+          </div>
+          <div class="form-group">
+            <label>Google Gemini API Key</label>
+            <input type="password" id="global-gemini-key" placeholder="AIzaSy...">
+            <label style="margin-top: 0.5rem;">Base URL</label>
+            <input type="text" id="global-gemini-url" placeholder="https://generativelanguage.googleapis.com/... ">
+          </div>
+          <div class="form-group">
+            <label>Ollama Base URL</label>
+            <input type="text" id="global-ollama-url" placeholder="http://localhost:11434/v1">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+          <button onclick="closeApiModal()"
+            style="background: transparent; border: 1px solid var(--text-muted);">Cancel</button>
+          <button onclick="saveApiConfig()">Save Configuration</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

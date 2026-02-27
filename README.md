@@ -1,45 +1,57 @@
-# RMC-ReflectiveMultiChat
+# Ensemble
 
-RMC (Reflective Multi-Chat) is an innovative Python-based AI bot designed for optimal AI decision making. It generates multiple responses to a single user query, reflects on the quality and relevance of each, and refines its output to deliver the most accurate and contextually fitting response.
+**Multi-Perspective LLM Judge**  
+*Built by Don Cuddihee with Python*
 
-## Getting Started
+Ensemble (formerly ReflectiveMultiChat) is a powerful, premium web application designed to rigorously test and evaluate Large Language Models (LLMs) head-to-head. It generates multiple responses to a single user query, allowing a Senior Orchestrator model to blindly review the outputs, identify logical divergences, and construct a Weighted Scorecard comparing the models.
 
-### Prerequisites
+## 🚀 Features (v2.0.0)
 
-- Python 3.7 or later
-- [OpenAI API Key](https://beta.openai.com/signup/)
-- [Python-dotenv](https://pypi.org/project/python-dotenv/)
-- [Colorama](https://pypi.org/project/colorama/)
+- **Real-Time SSE Streaming:** Watch Model A, Model B, and the Orchestrator synthesize their reasoning token-by-token in real time.
+- **Dynamic 3-Prompt Suite:** The Orchestrator invents hyper-complex coding constraints and trap questions precisely tailored to the specific architectures of the two models you choose to evaluate.
+- **True Blind Synthesis:** The Orchestrator conducts its final evaluation blindly without knowing the true identity of the models, ensuring zero bias.
+- **Persistent BYOK Configuration:** Connect directly to OpenAI, Anthropic, and Google Gemini via your own API keys. Keys securely persist in a local `.env` and never leave your machine.
+- **Local Model Support:** Full support for local Ollama and vLLM models via configurable Base URLs. The UI dynamically fetches your local installed models.
 
-### Installation
+## 🛠️ Prerequisites
 
-1. Clone the repo: `git clone https://github.com/yourusername/RMC-ReflectiveMultiChat.git`
-2. Install the required packages: `pip install -r requirements.txt`
-3. Create a `.env` file in your project root and set your OpenAI API key: `API_KEY=yourapikey`
+- Python 3.9+
+- [Ollama](https://ollama.com/) (Optional, for local models)
 
-## Usage
+## 📦 Installation
 
-This script allows you to interact with OpenAI's GPT-4 model to generate responses to user inputs. It provides a chat interface where you can ask questions and receive answers from the model. The script also includes a feature to generate multiple responses and analyze them for potential errors.
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/Zaptrix/llm-ensemble.git
+   cd llm-ensemble/backend
+   ```
 
-### Setting the Number of Responses
-The number of responses generated for each user input is determined by the length of the temperatures list. Each temperature in the list corresponds to one response. To change the number of responses, modify the temperatures list in the chat_with_gpt function. For example, to generate 4 responses, you could set temperatures = [0.6, 0.7, 0.8, 0.9].
+2. Install the required Python backend dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+   *(Note: Ensure you have `fastapi`, `uvicorn`, `httpx`, `python-dotenv`, and `pydantic` installed)*
 
-### Changing the Temperature
-The temperature parameter controls the randomness of the model's output. A higher temperature results in more random outputs, while a lower temperature results in more deterministic outputs. You can adjust the temperature for each response by modifying the values in the temperatures list in the chat_with_gpt function.
+## 🚦 Usage
 
-### Changing the Model
-The model used for generating responses is set in the generate_response function. By default, it uses the "gpt-4" model. To use a different model, change the model parameter in the generate_response function. For example, to use GPT-3, you would set model="text-davinci-003".
+1. Start the FastAPI backend server:
+   ```bash
+   cd backend
+   python -m uvicorn main:app --host 0.0.0.0 --port 8000
+   ```
 
-### Running the Script
-Before running the script, make sure you have set your OpenAI API key as an environment variable. You can do this by creating a .env file in the same directory as the script and adding the line API_KEY=your_api_key_here, replacing your_api_key_here with your actual OpenAI API key.
+2. Open your web browser and navigate to:
+   ```
+   http://localhost:8000
+   ```
 
-To run the script, navigate to the directory containing the script in your terminal and run the command python script_name.py, replacing script_name.py with the name of your script.
+3. **Configure API Keys:** Click the `⚙️ API Settings` button in the top right to securely add your OpenAI, Anthropic, or Gemini keys (or set your local Ollama URL).
+4. **Select Models:** Pick your Orchestrator (the judge), Model A, and Model B from the dropdowns.
+5. **Run Ensemble:** Leave the objective blank for a dynamic test, or enter a specific coding problem, and hit "Run Ensemble"!
 
-During execution, you can interact with the chat interface by typing your inputs at the prompt. To exit the chat, type "quit".
+## 🤝 Contributing
 
-## Contributing
-
-Contributions are what make the open-source community such an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
+Contributions make the open-source community an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
 
 1. Fork the Project
 2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
@@ -47,10 +59,11 @@ Contributions are what make the open-source community such an amazing place to l
 4. Push to the Branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
 
-## License
+## 📄 License
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
-## Contact
+## 📬 Contact
 
 Don Cuddihee - [@DonCudd3](https://twitter.com/DonCudd3) - doncudd3@gmail.com
+Project Link: [https://github.com/Zaptrix/llm-ensemble](https://github.com/Zaptrix/llm-ensemble)
